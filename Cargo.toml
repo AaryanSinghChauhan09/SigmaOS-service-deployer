@@ -1,0 +1,10 @@
+[package]
+name = "SigmaOS-omarchy-service-deployer"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "SigmaOS omarchy-service-deployer component"
+
+[lib]
+name = "omarchy_service_deployer"
+path = "src/lib.rs"
