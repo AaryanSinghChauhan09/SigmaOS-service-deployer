@@ -1,7 +1,7 @@
 [component]
 name = "SigmaOS-omarchy-service-deployer"
 tier = 2
-stability = "scaffold"
+stability = "beta"
 language = "rust"
 description = "Service Deployer for SigmaOS inspired by Omarchy Linux"
 upstream = []
@@ -11,6 +11,6 @@ provides = ["component"]
 depends_on = ["SigmaOS-system"]
 
 [maturity]
-status = "Scaffold"
+status = "Implemented"
 test_evidence = "Compiles and passes AAA unit tests"
 next_milestone = "Hardware and runtime integration"
