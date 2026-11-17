@@ -3,7 +3,7 @@ name = "SigmaOS-omarchy-service-deployer"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "Service Deployer for SigmaOS inspired by Omarchy Linux"
+description = "Service deployment manager (units, rollback)"
 upstream = []
 
 [contract]
