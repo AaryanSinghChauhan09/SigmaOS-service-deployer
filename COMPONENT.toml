@@ -3,12 +3,12 @@ name = "SigmaOS-omarchy-service-deployer"
 tier = 2
 stability = "scaffold"
 language = "rust"
-description = "omarchy-service-deployer component"
+description = "Service Deployer for SigmaOS inspired by Omarchy Linux"
 upstream = []
 
 [contract]
 provides = ["component"]
-depends_on = []
+depends_on = ["SigmaOS-system"]
 
 [maturity]
 status = "Scaffold"
