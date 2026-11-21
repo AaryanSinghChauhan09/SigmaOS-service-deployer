@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-use omarchy_service_deployer::*;
+use sigmaos_service_deployer::*;
 
 #[test]
 fn end_to_end_deploy_workflow() {

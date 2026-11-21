@@ -1,4 +1,4 @@
-# SigmaOS-omarchy-service-deployer
+# SigmaOS-service-deployer
 
 Service Deployer for SigmaOS inspired by Omarchy Linux
 

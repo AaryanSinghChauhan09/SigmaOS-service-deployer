@@ -1,5 +1,5 @@
 [component]
-name = "SigmaOS-omarchy-service-deployer"
+name = "SigmaOS-service-deployer"
 tier = 2
 stability = "beta"
 language = "rust"

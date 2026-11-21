@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 //!
-//! SigmaOS-omarchy-service-deployer — service deployment manager.
+//! SigmaOS-service-deployer — service deployment manager.
 //!
 //! Manages SigmaOS services end-to-end:
 //! - service definitions (name, exec start/stop, restart policy,

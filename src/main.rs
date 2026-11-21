@@ -1,4 +1,4 @@
-//! SigmaOS-omarchy-service-deployer — service deployment CLI.
+//! SigmaOS-service-deployer — service deployment CLI.
 //!
 //! Usage:
 //!   omarchy-deploy status | list | unit <name>
@@ -10,7 +10,7 @@
 //! Writes systemd unit files under /etc/systemd/system (needs root for
 //! install/start); use SIGMAOS_DEPLOY_FILE to relocate state.
 
-use omarchy_service_deployer::{DeployBackend, HostBackend, OmarchyServiceDeployer, RestartPolicy, ServiceDef};
+use sigmaos_service_deployer::{DeployBackend, HostBackend, OmarchyServiceDeployer, RestartPolicy, ServiceDef};
 use std::process::exit;
 
 fn usage() -> ! {
@@ -46,7 +46,7 @@ fn main() {
         }
         "unit" => {
             let s = m.service(arg(0)).ok_or_else(|| format!("no service {}", arg(0)))?;
-            print!("{}", omarchy_service_deployer::render_unit(s));
+            print!("{}", sigmaos_service_deployer::render_unit(s));
             Ok(())
         }
         "add" => {
