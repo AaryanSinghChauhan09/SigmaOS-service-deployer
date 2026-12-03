@@ -1,6 +1,6 @@
 # SigmaOS-service-deployer
 
-Service Deployer for SigmaOS inspired by Omarchy Linux
+Service Deployer for SigmaOS SigmaOS-native component
 
 - **Category:** Utilities
 - **Engine:** service_deployer
