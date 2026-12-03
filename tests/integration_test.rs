@@ -3,7 +3,7 @@ use sigmaos_service_deployer::*;
 
 #[test]
 fn end_to_end_deploy_workflow() {
-    let mut m = OmarchyServiceDeployer::new();
+    let mut m = SigmaOSServiceDeployer::new();
     let be = FakeBackend::new();
     // deploy dns pulls in net dep automatically
     m.deploy("sigmaos-dns", &be, 42).unwrap();

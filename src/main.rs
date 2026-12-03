@@ -1,28 +1,28 @@
 //! SigmaOS-service-deployer — service deployment CLI.
 //!
 //! Usage:
-//!   omarchy-deploy status | list | unit <name>
-//!   omarchy-deploy add <name> <exec> [--desc d] [--after a,b] [--restart always|on-failure|no]
+//!   sigmaos-deploy status | list | unit <name>
+//!   sigmaos-deploy add <name> <exec> [--desc d] [--after a,b] [--restart always|on-failure|no]
 //!                     [--env K=V] [--user u] [--health cmd] [--no-enable]
-//!   omarchy-deploy deploy <name> | undeploy <name> | restart <name> | logs <name> [n]
-//!   omarchy-deploy history
+//!   sigmaos-deploy deploy <name> | undeploy <name> | restart <name> | logs <name> [n]
+//!   sigmaos-deploy history
 //!
 //! Writes systemd unit files under /etc/systemd/system (needs root for
 //! install/start); use SIGMAOS_DEPLOY_FILE to relocate state.
 
-use sigmaos_service_deployer::{DeployBackend, HostBackend, OmarchyServiceDeployer, RestartPolicy, ServiceDef};
+use sigmaos_service_deployer::{DeployBackend, HostBackend, SigmaOSServiceDeployer, RestartPolicy, ServiceDef};
 use std::process::exit;
 
 fn usage() -> ! {
-    eprintln!("usage: omarchy-deploy <status|list|unit|add|deploy|undeploy|restart|logs|history> [args]");
+    eprintln!("usage: sigmaos-deploy <status|list|unit|add|deploy|undeploy|restart|logs|history> [args]");
     exit(2);
 }
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() { usage(); }
-    let db = OmarchyServiceDeployer::default_path();
-    let mut m = OmarchyServiceDeployer::load(&db).unwrap_or_else(|_| OmarchyServiceDeployer::new());
+    let db = SigmaOSServiceDeployer::default_path();
+    let mut m = SigmaOSServiceDeployer::load(&db).unwrap_or_else(|_| SigmaOSServiceDeployer::new());
     let be = HostBackend::new();
     let cmd = args[0].as_str();
     let rest = &args[1..];
@@ -95,7 +95,7 @@ fn main() {
     } })();
 
     match result {
-        Ok(()) => { if let Err(e)=m.save(&db) { eprintln!("omarchy-deploy: warn: save: {e}"); } }
-        Err(e) => { eprintln!("omarchy-deploy: {e}"); exit(1); }
+        Ok(()) => { if let Err(e)=m.save(&db) { eprintln!("sigmaos-deploy: warn: save: {e}"); } }
+        Err(e) => { eprintln!("sigmaos-deploy: {e}"); exit(1); }
     }
 }

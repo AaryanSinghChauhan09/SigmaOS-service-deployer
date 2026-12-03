@@ -313,7 +313,7 @@ impl DeployBackend for FakeBackend {
 }
 
 /// Service deployer: registry + deploy orchestration.
-pub struct OmarchyServiceDeployer {
+pub struct SigmaOSServiceDeployer {
     pub services: BTreeMap<String, ServiceDef>,
     /// Deployment history (name → last deploy result).
     pub history: Vec<DeployRecord>,
@@ -328,7 +328,7 @@ pub struct DeployRecord {
     pub unix: u64,
 }
 
-impl OmarchyServiceDeployer {
+impl SigmaOSServiceDeployer {
     pub fn new() -> Self {
         let mut m = Self { services: BTreeMap::new(), history: vec![] };
         m.seed();
@@ -514,7 +514,7 @@ fn has_cycle(g: &BTreeMap<String, Vec<String>>) -> bool {
     false
 }
 
-impl Default for OmarchyServiceDeployer { fn default() -> Self { Self::new() } }
+impl Default for SigmaOSServiceDeployer { fn default() -> Self { Self::new() } }
 
 // ---- persistence ----
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -522,7 +522,7 @@ struct Persist {
     services: Vec<ServiceDef>,
     history: Vec<DeployRecord>,
 }
-impl OmarchyServiceDeployer {
+impl SigmaOSServiceDeployer {
     pub fn save(&self, path: &Path) -> Result<(), String> {
         let p = Persist { services: self.services.values().cloned().collect(), history: self.history.clone() };
         let j = serde_json::to_string_pretty(&p).map_err(|e| e.to_string())?;
@@ -571,7 +571,7 @@ mod tests {
 
     #[test]
     fn add_service_and_deps() {
-        let mut m = OmarchyServiceDeployer::new();
+        let mut m = SigmaOSServiceDeployer::new();
         assert_eq!(m.services.len(), 3);
         // dependency order: sigmaos-dns after sigmaos-net
         let order = m.deploy_order().unwrap();
@@ -592,7 +592,7 @@ mod tests {
 
     #[test]
     fn deploy_success() {
-        let mut m = OmarchyServiceDeployer::new();
+        let mut m = SigmaOSServiceDeployer::new();
         let be = FakeBackend::new();
         m.deploy("sigmaos-dns", &be, 1000).unwrap();
         // unit installed, enabled, active
@@ -606,7 +606,7 @@ mod tests {
 
     #[test]
     fn deploy_health_check_failure_rolls_back() {
-        let mut m = OmarchyServiceDeployer::new();
+        let mut m = SigmaOSServiceDeployer::new();
         let be = FakeBackend::new();
         be.health_ok.set(false);
         let mut d = ServiceDef::new("hc-svc", "/usr/bin/hc");
@@ -621,7 +621,7 @@ mod tests {
 
     #[test]
     fn deploy_start_failure_rolls_back() {
-        let mut m = OmarchyServiceDeployer::new();
+        let mut m = SigmaOSServiceDeployer::new();
         let be = FakeBackend::new();
         be.start_fails.borrow_mut().insert("bad-svc".into());
         m.add_service(ServiceDef::new("bad-svc", "/usr/bin/bad")).unwrap();
@@ -631,7 +631,7 @@ mod tests {
 
     #[test]
     fn undeploy_stops_dependents() {
-        let mut m = OmarchyServiceDeployer::new();
+        let mut m = SigmaOSServiceDeployer::new();
         let be = FakeBackend::new();
         m.deploy("sigmaos-net", &be, 1000).unwrap();
         m.deploy("sigmaos-dns", &be, 1001).unwrap();
@@ -643,7 +643,7 @@ mod tests {
 
     #[test]
     fn remove_service_blocked_by_dependents() {
-        let mut m = OmarchyServiceDeployer::new();
+        let mut m = SigmaOSServiceDeployer::new();
         assert!(m.remove_service("sigmaos-net").is_err()); // dns depends on it
         m.remove_service("sigmaos-dns").unwrap();
         m.remove_service("sigmaos-log").unwrap();
@@ -653,7 +653,7 @@ mod tests {
 
     #[test]
     fn restart_and_status() {
-        let mut m = OmarchyServiceDeployer::new();
+        let mut m = SigmaOSServiceDeployer::new();
         let be = FakeBackend::new();
         m.deploy("sigmaos-log", &be, 1000).unwrap();
         m.restart("sigmaos-log", &be, 1001).unwrap();
@@ -667,17 +667,17 @@ mod tests {
     fn persistence_roundtrip() {
         let dir = std::env::temp_dir().join(format!("sigmaos-dep-test-{}", std::process::id()));
         let p = dir.join("dep.json");
-        let mut m = OmarchyServiceDeployer::new();
+        let mut m = SigmaOSServiceDeployer::new();
         m.deploy_record_only();
         m.save(&p).unwrap();
-        let m2 = OmarchyServiceDeployer::load(&p).unwrap();
+        let m2 = SigmaOSServiceDeployer::load(&p).unwrap();
         assert_eq!(m2.services.len(), 3);
         assert!(m2.service("sigmaos-net").is_some());
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
 
-impl OmarchyServiceDeployer {
+impl SigmaOSServiceDeployer {
     fn deploy_record_only(&mut self) {
         self.history.push(DeployRecord { service:"x".into(), action:"deploy".into(),
             ok:true, detail:"t".into(), unix:0 });
