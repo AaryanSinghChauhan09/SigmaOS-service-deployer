@@ -31,12 +31,19 @@ pub enum RestartPolicy {
 }
 impl RestartPolicy {
     pub fn as_str(&self) -> &'static str {
-        match self { Self::No=>"no", Self::Always=>"always", Self::OnFailure=>"on-failure", Self::OnAbnormal=>"on-abnormal" }
+        match self {
+            Self::No => "no",
+            Self::Always => "always",
+            Self::OnFailure => "on-failure",
+            Self::OnAbnormal => "on-abnormal",
+        }
     }
     pub fn parse(s: &str) -> Result<Self, DeployError> {
         match s {
-            "no" => Ok(Self::No), "always" => Ok(Self::Always),
-            "on-failure" => Ok(Self::OnFailure), "on-abnormal" => Ok(Self::OnAbnormal),
+            "no" => Ok(Self::No),
+            "always" => Ok(Self::Always),
+            "on-failure" => Ok(Self::OnFailure),
+            "on-abnormal" => Ok(Self::OnAbnormal),
             other => Err(DeployError::BadRestart(other.into())),
         }
     }
@@ -53,8 +60,13 @@ pub enum ServiceState {
 }
 impl ServiceState {
     pub fn as_str(&self) -> &'static str {
-        match self { Self::Inactive=>"inactive", Self::Activating=>"activating", Self::Active=>"active",
-            Self::Deactivating=>"deactivating", Self::Failed=>"failed" }
+        match self {
+            Self::Inactive => "inactive",
+            Self::Activating => "activating",
+            Self::Active => "active",
+            Self::Deactivating => "deactivating",
+            Self::Failed => "failed",
+        }
     }
 }
 
@@ -96,11 +108,21 @@ pub struct ServiceDef {
 impl ServiceDef {
     pub fn new(name: &str, exec: &str) -> Self {
         Self {
-            name: name.into(), description: String::new(), exec_start: exec.into(),
-            exec_stop: None, working_dir: None, user: None, env: vec![],
-            after: vec![], requires: vec![], restart: RestartPolicy::OnFailure,
-            restart_sec: 5, timeout_start: 30, health_check: None,
-            health_interval: 30, enabled: true,
+            name: name.into(),
+            description: String::new(),
+            exec_start: exec.into(),
+            exec_stop: None,
+            working_dir: None,
+            user: None,
+            env: vec![],
+            after: vec![],
+            requires: vec![],
+            restart: RestartPolicy::OnFailure,
+            restart_sec: 5,
+            timeout_start: 30,
+            health_check: None,
+            health_interval: 30,
+            enabled: true,
         }
     }
 }
@@ -109,24 +131,42 @@ impl ServiceDef {
 pub fn render_unit(def: &ServiceDef) -> String {
     let mut s = String::new();
     s.push_str("[Unit]\n");
-    if !def.description.is_empty() { s.push_str(&format!("Description={}\n", def.description)); }
-    if !def.after.is_empty() { s.push_str(&format!("After={}\n", def.after.join(" "))); }
-    if !def.requires.is_empty() { s.push_str(&format!("Requires={}\n", def.requires.join(" "))); }
+    if !def.description.is_empty() {
+        s.push_str(&format!("Description={}\n", def.description));
+    }
+    if !def.after.is_empty() {
+        s.push_str(&format!("After={}\n", def.after.join(" ")));
+    }
+    if !def.requires.is_empty() {
+        s.push_str(&format!("Requires={}\n", def.requires.join(" ")));
+    }
     s.push_str("\n[Service]\n");
-    s.push_str(&format!("Type=simple\n"));
+    s.push_str("Type=simple\n");
     s.push_str(&format!("ExecStart={}\n", def.exec_start));
-    if let Some(stop) = &def.exec_stop { s.push_str(&format!("ExecStop={}\n", stop)); }
-    if let Some(wd) = &def.working_dir { s.push_str(&format!("WorkingDirectory={}\n", wd)); }
-    if let Some(u) = &def.user { s.push_str(&format!("User={}\n", u)); }
-    for e in &def.env { s.push_str(&format!("Environment={}\n", e)); }
+    if let Some(stop) = &def.exec_stop {
+        s.push_str(&format!("ExecStop={}\n", stop));
+    }
+    if let Some(wd) = &def.working_dir {
+        s.push_str(&format!("WorkingDirectory={}\n", wd));
+    }
+    if let Some(u) = &def.user {
+        s.push_str(&format!("User={}\n", u));
+    }
+    for e in &def.env {
+        s.push_str(&format!("Environment={}\n", e));
+    }
     s.push_str(&format!("Restart={}\n", def.restart.as_str()));
     s.push_str(&format!("RestartSec={}\n", def.restart_sec));
-    if def.timeout_start > 0 { s.push_str(&format!("TimeoutStartSec={}\n", def.timeout_start)); }
+    if def.timeout_start > 0 {
+        s.push_str(&format!("TimeoutStartSec={}\n", def.timeout_start));
+    }
     if let Some(hc) = &def.health_check {
         s.push_str(&format!("ExecStartPost={}\n", hc)); // simple health wiring
     }
     s.push_str("\n[Install]\n");
-    if def.enabled { s.push_str("WantedBy=multi-user.target\n"); }
+    if def.enabled {
+        s.push_str("WantedBy=multi-user.target\n");
+    }
     s
 }
 
@@ -143,13 +183,13 @@ pub enum DeployError {
 impl fmt::Display for DeployError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::DuplicateService(n)=>write!(f,"service {n} exists"),
-            Self::NoSuchService(n)=>write!(f,"no service {n}"),
-            Self::BadRestart(r)=>write!(f,"bad restart policy {r}"),
-            Self::CycleDetected(c)=>write!(f,"dependency cycle at {c}"),
-            Self::Backend(e)=>write!(f,"backend: {e}"),
-            Self::HealthCheckFailed(s)=>write!(f,"health check failed for {s}"),
-            Self::DeployFailed(s)=>write!(f,"deploy failed for {s}"),
+            Self::DuplicateService(n) => write!(f, "service {n} exists"),
+            Self::NoSuchService(n) => write!(f, "no service {n}"),
+            Self::BadRestart(r) => write!(f, "bad restart policy {r}"),
+            Self::CycleDetected(c) => write!(f, "dependency cycle at {c}"),
+            Self::Backend(e) => write!(f, "backend: {e}"),
+            Self::HealthCheckFailed(s) => write!(f, "health check failed for {s}"),
+            Self::DeployFailed(s) => write!(f, "deploy failed for {s}"),
         }
     }
 }
@@ -193,7 +233,9 @@ impl HostBackend {
     }
     fn svc(&self, args: &[&str]) -> Result<String, String> {
         let out = std::process::Command::new("systemctl")
-            .args(args).output().map_err(|e| e.to_string())?;
+            .args(args)
+            .output()
+            .map_err(|e| e.to_string())?;
         if out.status.success() {
             Ok(String::from_utf8_lossy(&out.stdout).to_string())
         } else {
@@ -202,40 +244,70 @@ impl HostBackend {
     }
 }
 fn which_exists(cmd: &str) -> bool {
-    std::env::var("PATH").unwrap_or_default().split(':')
+    std::env::var("PATH")
+        .unwrap_or_default()
+        .split(':')
         .any(|d| Path::new(d).join(cmd).exists())
 }
 impl DeployBackend for HostBackend {
     fn install_unit(&self, name: &str, content: &str) -> Result<PathBuf, String> {
         let path = self.unit_dir.join(format!("{}.service", name));
-        if let Some(par) = path.parent() { std::fs::create_dir_all(par).map_err(|e| e.to_string())?; }
+        if let Some(par) = path.parent() {
+            std::fs::create_dir_all(par).map_err(|e| e.to_string())?;
+        }
         std::fs::write(&path, content).map_err(|e| e.to_string())?;
-        if self.use_systemctl { let _ = self.svc(&["daemon-reload"]); }
+        if self.use_systemctl {
+            let _ = self.svc(&["daemon-reload"]);
+        }
         Ok(path)
     }
     fn remove_unit(&self, name: &str) -> Result<(), String> {
         let path = self.unit_dir.join(format!("{}.service", name));
         let _ = std::fs::remove_file(&path);
-        if self.use_systemctl { let _ = self.svc(&["daemon-reload"]); }
+        if self.use_systemctl {
+            let _ = self.svc(&["daemon-reload"]);
+        }
         Ok(())
     }
     fn start(&self, n: &str) -> Result<(), String> {
-        if self.use_systemctl { self.svc(&["start", n]).map(|_| ()) } else { Err("systemctl unavailable".into()) }
+        if self.use_systemctl {
+            self.svc(&["start", n]).map(|_| ())
+        } else {
+            Err("systemctl unavailable".into())
+        }
     }
     fn stop(&self, n: &str) -> Result<(), String> {
-        if self.use_systemctl { self.svc(&["stop", n]).map(|_| ()) } else { Err("systemctl unavailable".into()) }
+        if self.use_systemctl {
+            self.svc(&["stop", n]).map(|_| ())
+        } else {
+            Err("systemctl unavailable".into())
+        }
     }
     fn restart(&self, n: &str) -> Result<(), String> {
-        if self.use_systemctl { self.svc(&["restart", n]).map(|_| ()) } else { Err("systemctl unavailable".into()) }
+        if self.use_systemctl {
+            self.svc(&["restart", n]).map(|_| ())
+        } else {
+            Err("systemctl unavailable".into())
+        }
     }
     fn enable(&self, n: &str) -> Result<(), String> {
-        if self.use_systemctl { self.svc(&["enable", n]).map(|_| ()) } else { Err("systemctl unavailable".into()) }
+        if self.use_systemctl {
+            self.svc(&["enable", n]).map(|_| ())
+        } else {
+            Err("systemctl unavailable".into())
+        }
     }
     fn disable(&self, n: &str) -> Result<(), String> {
-        if self.use_systemctl { self.svc(&["disable", n]).map(|_| ()) } else { Err("systemctl unavailable".into()) }
+        if self.use_systemctl {
+            self.svc(&["disable", n]).map(|_| ())
+        } else {
+            Err("systemctl unavailable".into())
+        }
     }
     fn state(&self, n: &str) -> Result<ServiceState, String> {
-        if !self.use_systemctl { return Ok(ServiceState::Inactive); }
+        if !self.use_systemctl {
+            return Ok(ServiceState::Inactive);
+        }
         let out = self.svc(&["is-active", n]).unwrap_or_default();
         Ok(match out.trim() {
             "active" => ServiceState::Active,
@@ -246,16 +318,30 @@ impl DeployBackend for HostBackend {
         })
     }
     fn health_check(&self, cmd: &str) -> Result<(), String> {
-        let out = std::process::Command::new("sh").arg("-c").arg(cmd).output().map_err(|e| e.to_string())?;
-        if out.status.success() { Ok(()) } else { Err(String::from_utf8_lossy(&out.stderr).trim().to_string()) }
+        let out = std::process::Command::new("sh")
+            .arg("-c")
+            .arg(cmd)
+            .output()
+            .map_err(|e| e.to_string())?;
+        if out.status.success() {
+            Ok(())
+        } else {
+            Err(String::from_utf8_lossy(&out.stderr).trim().to_string())
+        }
     }
     fn logs(&self, n: &str, lines: u32) -> Result<String, String> {
         if self.use_systemctl {
             self.svc(&["status", n, "--no-pager", "-n", &lines.to_string()])
-        } else { Ok(format!("(logs unavailable for {n})")) }
+        } else {
+            Ok(format!("(logs unavailable for {n})"))
+        }
     }
 }
-impl Default for HostBackend { fn default() -> Self { Self::new() } }
+impl Default for HostBackend {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 /// In-memory backend for tests.
 pub struct FakeBackend {
@@ -265,19 +351,28 @@ pub struct FakeBackend {
     pub start_fails: std::cell::RefCell<BTreeSet<String>>,
     pub health_ok: std::cell::Cell<bool>,
 }
-impl FakeBackend {
-    pub fn new() -> Self {
-        Self { units: std::cell::RefCell::new(BTreeMap::new()),
+impl Default for FakeBackend {
+    fn default() -> Self {
+        Self {
+            units: std::cell::RefCell::new(BTreeMap::new()),
             states: std::cell::RefCell::new(BTreeMap::new()),
             enabled: std::cell::RefCell::new(BTreeSet::new()),
             start_fails: std::cell::RefCell::new(BTreeSet::new()),
-            health_ok: std::cell::Cell::new(true) }
+            health_ok: std::cell::Cell::new(true),
+        }
+    }
+}
+impl FakeBackend {
+    pub fn new() -> Self {
+        Self::default()
     }
 }
 impl DeployBackend for FakeBackend {
     fn install_unit(&self, n: &str, c: &str) -> Result<PathBuf, String> {
         self.units.borrow_mut().insert(n.into(), c.into());
-        self.states.borrow_mut().insert(n.into(), ServiceState::Inactive);
+        self.states
+            .borrow_mut()
+            .insert(n.into(), ServiceState::Inactive);
         Ok(PathBuf::from(format!("/fake/{}.service", n)))
     }
     fn remove_unit(&self, n: &str) -> Result<(), String> {
@@ -288,24 +383,47 @@ impl DeployBackend for FakeBackend {
     }
     fn start(&self, n: &str) -> Result<(), String> {
         if self.start_fails.borrow().contains(n) {
-            self.states.borrow_mut().insert(n.into(), ServiceState::Failed);
+            self.states
+                .borrow_mut()
+                .insert(n.into(), ServiceState::Failed);
             return Err("start failed".into());
         }
-        self.states.borrow_mut().insert(n.into(), ServiceState::Active);
+        self.states
+            .borrow_mut()
+            .insert(n.into(), ServiceState::Active);
         Ok(())
     }
     fn stop(&self, n: &str) -> Result<(), String> {
-        self.states.borrow_mut().insert(n.into(), ServiceState::Inactive);
+        self.states
+            .borrow_mut()
+            .insert(n.into(), ServiceState::Inactive);
         Ok(())
     }
-    fn restart(&self, n: &str) -> Result<(), String> { self.stop(n)?; self.start(n) }
-    fn enable(&self, n: &str) -> Result<(), String> { self.enabled.borrow_mut().insert(n.into()); Ok(()) }
-    fn disable(&self, n: &str) -> Result<(), String> { self.enabled.borrow_mut().remove(n); Ok(()) }
+    fn restart(&self, n: &str) -> Result<(), String> {
+        self.stop(n)?;
+        self.start(n)
+    }
+    fn enable(&self, n: &str) -> Result<(), String> {
+        self.enabled.borrow_mut().insert(n.into());
+        Ok(())
+    }
+    fn disable(&self, n: &str) -> Result<(), String> {
+        self.enabled.borrow_mut().remove(n);
+        Ok(())
+    }
     fn state(&self, n: &str) -> Result<ServiceState, String> {
-        Ok(*self.states.borrow().get(n).unwrap_or(&ServiceState::Inactive))
+        Ok(*self
+            .states
+            .borrow()
+            .get(n)
+            .unwrap_or(&ServiceState::Inactive))
     }
     fn health_check(&self, _cmd: &str) -> Result<(), String> {
-        if self.health_ok.get() { Ok(()) } else { Err("unhealthy".into()) }
+        if self.health_ok.get() {
+            Ok(())
+        } else {
+            Err("unhealthy".into())
+        }
     }
     fn logs(&self, n: &str, _l: u32) -> Result<String, String> {
         Ok(format!("fake logs for {}", n))
@@ -330,16 +448,37 @@ pub struct DeployRecord {
 
 impl SigmaOSServiceDeployer {
     pub fn new() -> Self {
-        let mut m = Self { services: BTreeMap::new(), history: vec![] };
+        let mut m = Self {
+            services: BTreeMap::new(),
+            history: vec![],
+        };
         m.seed();
         m
     }
 
     fn seed(&mut self) {
         let seeds = [
-            ("sigmaos-net", "SigmaOS networking", "/usr/bin/sigmaos-netd", vec!["network.target"], true),
-            ("sigmaos-dns", "SigmaOS DNS resolver", "/usr/bin/sigmaos-dnsd", vec!["sigmaos-net"], true),
-            ("sigmaos-log", "SigmaOS log daemon", "/usr/bin/sigmaos-logd", vec![], true),
+            (
+                "sigmaos-net",
+                "SigmaOS networking",
+                "/usr/bin/sigmaos-netd",
+                vec!["network.target"],
+                true,
+            ),
+            (
+                "sigmaos-dns",
+                "SigmaOS DNS resolver",
+                "/usr/bin/sigmaos-dnsd",
+                vec!["sigmaos-net"],
+                true,
+            ),
+            (
+                "sigmaos-log",
+                "SigmaOS log daemon",
+                "/usr/bin/sigmaos-logd",
+                vec![],
+                true,
+            ),
         ];
         for (name, desc, exec, after, enabled) in seeds {
             let mut d = ServiceDef::new(name, exec);
@@ -355,8 +494,11 @@ impl SigmaOSServiceDeployer {
             return Err(DeployError::DuplicateService(def.name.clone()));
         }
         // validate dependency graph acyclic
-        let mut g: BTreeMap<String, Vec<String>> = self.services.iter()
-            .map(|(k,v)| (k.clone(), v.after.clone())).collect();
+        let mut g: BTreeMap<String, Vec<String>> = self
+            .services
+            .iter()
+            .map(|(k, v)| (k.clone(), v.after.clone()))
+            .collect();
         g.insert(def.name.clone(), def.after.clone());
         if has_cycle(&g) {
             return Err(DeployError::CycleDetected(def.name.clone()));
@@ -368,8 +510,11 @@ impl SigmaOSServiceDeployer {
     pub fn remove_service(&mut self, name: &str) -> Result<(), DeployError> {
         // can't remove if others depend on it
         for s in self.services.values() {
-            if s.after.iter().any(|a| a==name) || s.requires.iter().any(|r| r==name) {
-                return Err(DeployError::DeployFailed(format!("{name} is a dependency of {}", s.name)));
+            if s.after.iter().any(|a| a == name) || s.requires.iter().any(|r| r == name) {
+                return Err(DeployError::DeployFailed(format!(
+                    "{name} is a dependency of {}",
+                    s.name
+                )));
             }
         }
         if self.services.remove(name).is_none() {
@@ -378,26 +523,44 @@ impl SigmaOSServiceDeployer {
         Ok(())
     }
 
-    pub fn service(&self, name: &str) -> Option<&ServiceDef> { self.services.get(name) }
-    pub fn services(&self) -> impl Iterator<Item = &ServiceDef> { self.services.values() }
+    pub fn service(&self, name: &str) -> Option<&ServiceDef> {
+        self.services.get(name)
+    }
+    pub fn services(&self) -> impl Iterator<Item = &ServiceDef> {
+        self.services.values()
+    }
 
     /// Topological order of services (after-deps first).
     pub fn deploy_order(&self) -> Result<Vec<String>, DeployError> {
         let mut order = vec![];
         let mut visited: BTreeSet<String> = BTreeSet::new();
         let mut temp: BTreeSet<String> = BTreeSet::new();
-        let mut g: BTreeMap<String, Vec<String>> = self.services.iter()
-            .map(|(k,v)| (k.clone(), v.after.clone())).collect();
+        let mut g: BTreeMap<String, Vec<String>> = self
+            .services
+            .iter()
+            .map(|(k, v)| (k.clone(), v.after.clone()))
+            .collect();
         // only include deps that exist as services
         for v in g.values_mut() {
             v.retain(|d| self.services.contains_key(d));
         }
-        fn visit(n: &str, g: &BTreeMap<String,Vec<String>>, visited: &mut BTreeSet<String>,
-                 temp: &mut BTreeSet<String>, order: &mut Vec<String>) -> Result<(), DeployError> {
-            if visited.contains(n) { return Ok(()); }
-            if !temp.insert(n.into()) { return Err(DeployError::CycleDetected(n.into())); }
+        fn visit(
+            n: &str,
+            g: &BTreeMap<String, Vec<String>>,
+            visited: &mut BTreeSet<String>,
+            temp: &mut BTreeSet<String>,
+            order: &mut Vec<String>,
+        ) -> Result<(), DeployError> {
+            if visited.contains(n) {
+                return Ok(());
+            }
+            if !temp.insert(n.into()) {
+                return Err(DeployError::CycleDetected(n.into()));
+            }
             if let Some(deps) = g.get(n) {
-                for d in deps { visit(d, g, visited, temp, order)?; }
+                for d in deps {
+                    visit(d, g, visited, temp, order)?;
+                }
             }
             temp.remove(n);
             visited.insert(n.into());
@@ -405,23 +568,38 @@ impl SigmaOSServiceDeployer {
             Ok(())
         }
         let names: Vec<String> = self.services.keys().cloned().collect();
-        for n in &names { visit(n, &g, &mut visited, &mut temp, &mut order)?; }
+        for n in &names {
+            visit(n, &g, &mut visited, &mut temp, &mut order)?;
+        }
         Ok(order)
     }
 
     /// Deploy a service: install unit → enable → start deps → start → health check.
     /// Rolls back (stop+remove) on failure.
-    pub fn deploy<B: DeployBackend>(&mut self, name: &str, be: &B, now: u64) -> Result<(), DeployError> {
-        let def = self.services.get(name).ok_or_else(|| DeployError::NoSuchService(name.into()))?.clone();
+    pub fn deploy<B: DeployBackend>(
+        &mut self,
+        name: &str,
+        be: &B,
+        now: u64,
+    ) -> Result<(), DeployError> {
+        let def = self
+            .services
+            .get(name)
+            .ok_or_else(|| DeployError::NoSuchService(name.into()))?
+            .clone();
         // 1. install unit
         let unit = render_unit(&def);
-        be.install_unit(name, &unit).map_err(|e| DeployError::Backend(e))?;
+        be.install_unit(name, &unit).map_err(DeployError::Backend)?;
         // 2. enable
-        if def.enabled { be.enable(name).map_err(|e| DeployError::Backend(e))?; }
+        if def.enabled {
+            be.enable(name).map_err(DeployError::Backend)?;
+        }
         // 3. start dependencies first
         let order = self.deploy_order()?;
         for dep in &order {
-            if dep == name { break; }
+            if dep == name {
+                break;
+            }
             if def.after.contains(dep) || def.requires.contains(dep) {
                 if let Ok(ServiceState::Active) | Ok(ServiceState::Activating) = be.state(dep) {
                     continue; // already running
@@ -445,8 +623,13 @@ impl SigmaOSServiceDeployer {
                 return Err(DeployError::HealthCheckFailed(name.into()));
             }
         }
-        self.history.push(DeployRecord { service: name.into(), action: "deploy".into(),
-            ok: true, detail: "deployed+healthy".into(), unix: now });
+        self.history.push(DeployRecord {
+            service: name.into(),
+            action: "deploy".into(),
+            ok: true,
+            detail: "deployed+healthy".into(),
+            unix: now,
+        });
         Ok(())
     }
 
@@ -457,64 +640,122 @@ impl SigmaOSServiceDeployer {
     }
 
     /// Stop + disable + remove unit.
-    pub fn undeploy<B: DeployBackend>(&mut self, name: &str, be: &B, now: u64) -> Result<(), DeployError> {
-        if !self.services.contains_key(name) { return Err(DeployError::NoSuchService(name.into())); }
+    pub fn undeploy<B: DeployBackend>(
+        &mut self,
+        name: &str,
+        be: &B,
+        now: u64,
+    ) -> Result<(), DeployError> {
+        if !self.services.contains_key(name) {
+            return Err(DeployError::NoSuchService(name.into()));
+        }
         // stop dependents first
-        let dependents: Vec<String> = self.services.values()
-            .filter(|s| s.after.contains(&name.to_string()) || s.requires.contains(&name.to_string()))
-            .map(|s| s.name.clone()).collect();
+        let dependents: Vec<String> = self
+            .services
+            .values()
+            .filter(|s| {
+                s.after.contains(&name.to_string()) || s.requires.contains(&name.to_string())
+            })
+            .map(|s| s.name.clone())
+            .collect();
         for d in dependents {
             let _ = be.stop(&d);
         }
-        be.stop(name).map_err(|e| DeployError::Backend(e))?;
-        be.disable(name).map_err(|e| DeployError::Backend(e))?;
-        be.remove_unit(name).map_err(|e| DeployError::Backend(e))?;
-        self.history.push(DeployRecord { service: name.into(), action: "undeploy".into(),
-            ok: true, detail: "removed".into(), unix: now });
+        be.stop(name).map_err(DeployError::Backend)?;
+        be.disable(name).map_err(DeployError::Backend)?;
+        be.remove_unit(name).map_err(DeployError::Backend)?;
+        self.history.push(DeployRecord {
+            service: name.into(),
+            action: "undeploy".into(),
+            ok: true,
+            detail: "removed".into(),
+            unix: now,
+        });
         Ok(())
     }
 
     /// Restart a running service.
-    pub fn restart<B: DeployBackend>(&mut self, name: &str, be: &B, now: u64) -> Result<(), DeployError> {
-        if !self.services.contains_key(name) { return Err(DeployError::NoSuchService(name.into())); }
-        be.restart(name).map_err(|e| DeployError::Backend(e))?;
-        self.history.push(DeployRecord { service: name.into(), action: "restart".into(),
-            ok: true, detail: "restarted".into(), unix: now });
+    pub fn restart<B: DeployBackend>(
+        &mut self,
+        name: &str,
+        be: &B,
+        now: u64,
+    ) -> Result<(), DeployError> {
+        if !self.services.contains_key(name) {
+            return Err(DeployError::NoSuchService(name.into()));
+        }
+        be.restart(name).map_err(DeployError::Backend)?;
+        self.history.push(DeployRecord {
+            service: name.into(),
+            action: "restart".into(),
+            ok: true,
+            detail: "restarted".into(),
+            unix: now,
+        });
         Ok(())
     }
 
     /// All services with their runtime state.
     pub fn status<B: DeployBackend>(&self, be: &B) -> Vec<(String, ServiceState, bool)> {
-        self.services.values().map(|s| {
-            let st = be.state(&s.name).unwrap_or(ServiceState::Inactive);
-            let en = be.state(&s.name).is_ok(); // enabled tracked separately
-            let _ = en;
-            (s.name.clone(), st, s.enabled)
-        }).collect()
+        self.services
+            .values()
+            .map(|s| {
+                let st = be.state(&s.name).unwrap_or(ServiceState::Inactive);
+                let en = be.state(&s.name).is_ok(); // enabled tracked separately
+                let _ = en;
+                (s.name.clone(), st, s.enabled)
+            })
+            .collect()
     }
 
     pub fn status_line(&self) -> String {
-        format!("deployer: {} services, {} deploy records", self.services.len(), self.history.len())
+        format!(
+            "deployer: {} services, {} deploy records",
+            self.services.len(),
+            self.history.len()
+        )
     }
 }
 
 fn has_cycle(g: &BTreeMap<String, Vec<String>>) -> bool {
     let mut visited = BTreeSet::new();
     let mut temp = BTreeSet::new();
-    fn visit(n: &str, g: &BTreeMap<String,Vec<String>>, v: &mut BTreeSet<String>, t: &mut BTreeSet<String>) -> bool {
-        if v.contains(n) { return false; }
-        if !t.insert(n.into()) { return true; }
-        if let Some(deps) = g.get(n) {
-            for d in deps { if visit(d, g, v, t) { return true; } }
+    fn visit(
+        n: &str,
+        g: &BTreeMap<String, Vec<String>>,
+        v: &mut BTreeSet<String>,
+        t: &mut BTreeSet<String>,
+    ) -> bool {
+        if v.contains(n) {
+            return false;
         }
-        t.remove(n); v.insert(n.into());
+        if !t.insert(n.into()) {
+            return true;
+        }
+        if let Some(deps) = g.get(n) {
+            for d in deps {
+                if visit(d, g, v, t) {
+                    return true;
+                }
+            }
+        }
+        t.remove(n);
+        v.insert(n.into());
         false
     }
-    for n in g.keys() { if visit(n, g, &mut visited, &mut temp) { return true; } }
+    for n in g.keys() {
+        if visit(n, g, &mut visited, &mut temp) {
+            return true;
+        }
+    }
     false
 }
 
-impl Default for SigmaOSServiceDeployer { fn default() -> Self { Self::new() } }
+impl Default for SigmaOSServiceDeployer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 // ---- persistence ----
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -524,22 +765,52 @@ struct Persist {
 }
 impl SigmaOSServiceDeployer {
     pub fn save(&self, path: &Path) -> Result<(), String> {
-        let p = Persist { services: self.services.values().cloned().collect(), history: self.history.clone() };
+        let p = Persist {
+            services: self.services.values().cloned().collect(),
+            history: self.history.clone(),
+        };
         let j = serde_json::to_string_pretty(&p).map_err(|e| e.to_string())?;
-        if let Some(d) = path.parent() { std::fs::create_dir_all(d).map_err(|e| e.to_string())?; }
+        if let Some(d) = path.parent() {
+            std::fs::create_dir_all(d).map_err(|e| e.to_string())?;
+        }
         std::fs::write(path, j).map_err(|e| e.to_string())
     }
     pub fn load(path: &Path) -> Result<Self, String> {
         let txt = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
         let p: Persist = serde_json::from_str(&txt).map_err(|e| e.to_string())?;
-        let mut m = Self { services: BTreeMap::new(), history: p.history };
-        for s in p.services { m.services.insert(s.name.clone(), s); }
+        let mut m = Self {
+            services: BTreeMap::new(),
+            history: p.history,
+        };
+        for s in p.services {
+            m.services.insert(s.name.clone(), s);
+        }
         Ok(m)
     }
     pub fn default_path() -> PathBuf {
-        if let Ok(p) = std::env::var("SIGMAOS_DEPLOY_FILE") { return PathBuf::from(p); }
-        PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| "/tmp".into()))
-            .join(".local/share/sigmaos/deployer.json")
+        if let Ok(p) = std::env::var("SIGMAOS_DEPLOY_FILE") {
+            return PathBuf::from(p);
+        }
+        PathBuf::from(std::env::var("XDG_DATA_HOME").unwrap_or_else(|_| {
+            format!(
+                "{}/.local/share",
+                std::env::var("HOME").unwrap_or_else(|_| "/tmp".into())
+            )
+        }))
+        .join("sigmaos/deployer.json")
+    }
+}
+
+impl SigmaOSServiceDeployer {
+    #[cfg(test)]
+    fn deploy_record_only(&mut self) {
+        self.history.push(DeployRecord {
+            service: "x".into(),
+            action: "deploy".into(),
+            ok: true,
+            detail: "t".into(),
+            unix: 0,
+        });
     }
 }
 
@@ -564,7 +835,10 @@ mod tests {
 
     #[test]
     fn restart_policy_parse() {
-        assert_eq!(RestartPolicy::parse("always").unwrap(), RestartPolicy::Always);
+        assert_eq!(
+            RestartPolicy::parse("always").unwrap(),
+            RestartPolicy::Always
+        );
         assert_eq!(RestartPolicy::parse("no").unwrap(), RestartPolicy::No);
         assert!(RestartPolicy::parse("bogus").is_err());
     }
@@ -575,8 +849,8 @@ mod tests {
         assert_eq!(m.services.len(), 3);
         // dependency order: sigmaos-dns after sigmaos-net
         let order = m.deploy_order().unwrap();
-        let ni = order.iter().position(|s| s=="sigmaos-net").unwrap();
-        let di = order.iter().position(|s| s=="sigmaos-dns").unwrap();
+        let ni = order.iter().position(|s| s == "sigmaos-net").unwrap();
+        let di = order.iter().position(|s| s == "sigmaos-dns").unwrap();
         assert!(ni < di);
         // duplicate rejected
         let dup = ServiceDef::new("sigmaos-net", "/x");
@@ -624,7 +898,8 @@ mod tests {
         let mut m = SigmaOSServiceDeployer::new();
         let be = FakeBackend::new();
         be.start_fails.borrow_mut().insert("bad-svc".into());
-        m.add_service(ServiceDef::new("bad-svc", "/usr/bin/bad")).unwrap();
+        m.add_service(ServiceDef::new("bad-svc", "/usr/bin/bad"))
+            .unwrap();
         assert!(m.deploy("bad-svc", &be, 1000).is_err());
         assert!(!be.units.borrow().contains_key("bad-svc"));
     }
@@ -660,7 +935,9 @@ mod tests {
         assert_eq!(be.state("sigmaos-log").unwrap(), ServiceState::Active);
         let st = m.status(&be);
         assert_eq!(st.len(), 3);
-        assert!(st.iter().any(|(n,s,_)| n=="sigmaos-log" && *s==ServiceState::Active));
+        assert!(st
+            .iter()
+            .any(|(n, s, _)| n == "sigmaos-log" && *s == ServiceState::Active));
     }
 
     #[test]
@@ -674,12 +951,5 @@ mod tests {
         assert_eq!(m2.services.len(), 3);
         assert!(m2.service("sigmaos-net").is_some());
         let _ = std::fs::remove_dir_all(&dir);
-    }
-}
-
-impl SigmaOSServiceDeployer {
-    fn deploy_record_only(&mut self) {
-        self.history.push(DeployRecord { service:"x".into(), action:"deploy".into(),
-            ok:true, detail:"t".into(), unix:0 });
     }
 }

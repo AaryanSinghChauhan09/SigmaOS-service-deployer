@@ -16,7 +16,12 @@ fn end_to_end_deploy_workflow() {
     m.deploy("web", &be, 43).unwrap();
     // failing health → rollback
     be.health_ok.set(false);
-    m.add_service({ let mut x = ServiceDef::new("bad", "/usr/bin/bad"); x.health_check = Some("false".into()); x }).unwrap();
+    m.add_service({
+        let mut x = ServiceDef::new("bad", "/usr/bin/bad");
+        x.health_check = Some("false".into());
+        x
+    })
+    .unwrap();
     assert!(m.deploy("bad", &be, 44).is_err());
     assert_eq!(be.state("bad").unwrap(), ServiceState::Inactive);
 }

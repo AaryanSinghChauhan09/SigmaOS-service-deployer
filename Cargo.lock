@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "SigmaOS-omarchy-service-deployer"
+name = "SigmaOS-service-deployer"
 version = "0.1.0"
 dependencies = [
  "serde",
