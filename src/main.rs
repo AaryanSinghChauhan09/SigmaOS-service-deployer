@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-service-deployer — service deployment CLI.
 //!
 //! Usage:
