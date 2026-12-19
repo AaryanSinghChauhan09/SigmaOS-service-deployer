@@ -1,6 +1,6 @@
 ---
 name: sigmaos-service-deployer-maintenance
-description: Maintain SigmaOS-service-deployer (system): Service deployment manager (units, rollback)
+description: "Maintain SigmaOS-service-deployer (system): Service deployment manager (units, rollback)"
 ---
 
 # SigmaOS-service-deployer Maintenance & Parity Skill
