@@ -4,7 +4,7 @@ Service deployment manager (units, rollback)
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-service-deployer`
 - **Depends on:** SigmaOS-system
 - **Maturity:** Implemented
 - **Language:** rust
