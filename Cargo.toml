@@ -3,7 +3,7 @@ name = "SigmaOS-service-deployer"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS sigmaos-service-deployer component"
+description = "Service deployment manager (units, rollback)"
 
 [lib]
 name = "sigmaos_service_deployer"
