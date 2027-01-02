@@ -61,7 +61,7 @@ trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "${STAGE}/DEBIAN" \
          "${STAGE}/usr/bin" \
          "${STAGE}/usr/share/doc/sigmaos-service-deployer"
-install -m 755 "target/${TARGET_SUBDIR}${PROFILE}/SigmaOS-service-deployer" \
+install -m 755 "target/${TARGET_SUBDIR}${PROFILE}/SigmaOS_service_deployer" \
         "${STAGE}/usr/bin/sigmaos-service-deployer"
 install -m 644 debian/copyright \
         "${STAGE}/usr/share/doc/sigmaos-service-deployer/copyright"
