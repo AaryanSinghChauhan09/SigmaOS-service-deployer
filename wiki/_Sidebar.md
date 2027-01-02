@@ -1,6 +1,7 @@
 ## SigmaOS-service-deployer
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-service-deployer — Development Plan
 - [sigmaos-service-deployer_Wiki](sigmaos-service-deployer_Wiki.md) — SigmaOS-service-deployer Component Wiki
 
 ## Fleet
